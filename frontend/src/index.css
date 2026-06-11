@@ -1,11 +1,23 @@
+*, *::before, *::after { box-sizing: border-box; }
+
 :root {
-  font: 16px/150% system-ui, sans-serif;
+  font: 15px/155% system-ui, -apple-system, sans-serif;
   color: #1a1a1a;
-  background: #fff;
+  background: #f1f5f9;
+  -webkit-font-smoothing: antialiased;
 }
 
 body { margin: 0; }
 #root { max-width: 100%; }
-button { cursor: pointer; padding: 4px 12px; }
-input, select, textarea { padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; }
-code { font-family: ui-monospace, monospace; }
+
+button { font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+code { font-family: ui-monospace, "SF Mono", Consolas, monospace; }
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+button:hover:not(:disabled) { opacity: 0.9; }
