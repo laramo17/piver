@@ -10,11 +10,11 @@ from app.database import Base
 
 
 class EventType(str, enum.Enum):
-    login = "login"
-    logout = "logout"
-    transaction = "transaction"
-    signup = "signup"
-    report = "report"
+    order_placed = "order_placed"
+    payment_confirmed = "payment_confirmed"
+    pickup = "pickup"
+    delivered = "delivered"
+    cancelled = "cancelled"
 
 
 class Event(Base):

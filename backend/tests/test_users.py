@@ -4,9 +4,9 @@ def test_user_summary_not_found(client):
 
 
 def test_user_summary(client):
-    client.post("/events", json={"user_id": "u1", "type": "login"})
-    client.post("/events", json={"user_id": "u1", "type": "transaction"})
-    client.post("/events", json={"user_id": "u1", "type": "login"})
+    client.post("/events", json={"user_id": "u1", "type": "order_placed"})
+    client.post("/events", json={"user_id": "u1", "type": "payment_confirmed"})
+    client.post("/events", json={"user_id": "u1", "type": "order_placed"})
 
     res = client.get("/users/u1/summary")
     assert res.status_code == 200
@@ -17,13 +17,13 @@ def test_user_summary(client):
     assert data["last_event_at"] is not None
 
     breakdown = {b["type"]: b["count"] for b in data["breakdown"]}
-    assert breakdown["login"] == 2
-    assert breakdown["transaction"] == 1
+    assert breakdown["order_placed"] == 2
+    assert breakdown["payment_confirmed"] == 1
 
 
 def test_user_summary_isolates_users(client):
-    client.post("/events", json={"user_id": "alice", "type": "login"})
-    client.post("/events", json={"user_id": "bob", "type": "signup"})
+    client.post("/events", json={"user_id": "alice", "type": "delivered"})
+    client.post("/events", json={"user_id": "bob", "type": "cancelled"})
 
     res = client.get("/users/alice/summary")
     assert res.json()["total_events"] == 1
