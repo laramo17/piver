@@ -1,0 +1,32 @@
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.orm import Session
+
+from app import crud
+from app.database import get_db
+from app.models import EventType
+from app.schemas import EventCreate, EventRead
+
+router = APIRouter(prefix="/events", tags=["events"])
+
+
+@router.post("", response_model=EventRead, status_code=status.HTTP_201_CREATED)
+def create_event(body: EventCreate, db: Session = Depends(get_db)):
+    return crud.create_event(db, body)
+
+
+@router.get("", response_model=dict)
+def list_events(
+    user_id: str | None = Query(None),
+    type: EventType | None = Query(None),
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+):
+    events = crud.list_events(db, user_id=user_id, event_type=type, limit=limit, offset=offset)
+    total = crud.count_events(db, user_id=user_id, event_type=type)
+    return {
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "items": [EventRead.model_validate(e) for e in events],
+    }
