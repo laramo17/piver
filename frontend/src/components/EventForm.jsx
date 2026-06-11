@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api } from "../api";
 import { useSnackbar } from "./Snackbar";
 
-const EVENT_TYPES = ["login", "logout", "transaction", "signup", "report"];
+const EVENT_TYPES = ["order_placed", "payment_confirmed", "pickup", "delivered", "cancelled"];
 
 function validate(form) {
   const errors = {};
@@ -22,7 +22,7 @@ function validate(form) {
 }
 
 export function EventForm({ onCreated }) {
-  const [form, setForm] = useState({ user_id: "", type: "login", payload: "" });
+  const [form, setForm] = useState({ user_id: "", type: "order_placed", payload: "" });
   const [touched, setTouched] = useState({});
   const [loading, setLoading] = useState(false);
   const { show, node } = useSnackbar();
@@ -83,7 +83,7 @@ export function EventForm({ onCreated }) {
             name="type"
             value={form.type}
             onChange={handleChange}
-            style={inputStyle()}
+            style={{ ...inputStyle(), textTransform: "capitalize" }}
           >
             {EVENT_TYPES.map((t) => (
               <option key={t} value={t}>{t}</option>

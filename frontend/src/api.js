@@ -20,6 +20,8 @@ export const api = {
     const q = new URLSearchParams();
     if (params.user_id) q.set("user_id", params.user_id);
     if (params.type) q.set("type", params.type);
+    if (params.created_after) q.set("created_after", new Date(params.created_after).toISOString());
+    if (params.created_before) q.set("created_before", new Date(params.created_before).toISOString());
     if (params.limit) q.set("limit", params.limit);
     if (params.offset) q.set("offset", params.offset);
     return request(`/events?${q}`);

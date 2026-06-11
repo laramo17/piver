@@ -2,11 +2,11 @@ import { useState } from "react";
 import { api } from "../api";
 
 const TYPE_COLORS = {
-  login:       { bg: "#dcfce7", color: "#15803d" },
-  logout:      { bg: "#fee2e2", color: "#b91c1c" },
-  transaction: { bg: "#dbeafe", color: "#1d4ed8" },
-  signup:      { bg: "#fef9c3", color: "#854d0e" },
-  report:      { bg: "#ede9fe", color: "#6d28d9" },
+  order_placed:      { bg: "#dbeafe", color: "#1d4ed8" },
+  payment_confirmed: { bg: "#dcfce7", color: "#15803d" },
+  pickup:            { bg: "#fef9c3", color: "#854d0e" },
+  delivered:         { bg: "#d1fae5", color: "#065f46" },
+  cancelled:         { bg: "#fee2e2", color: "#b91c1c" },
 };
 
 export function UserSummary() {

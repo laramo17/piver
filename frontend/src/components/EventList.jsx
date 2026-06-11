@@ -1,19 +1,19 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 
-const EVENT_TYPES = ["", "login", "logout", "transaction", "signup", "report"];
+const EVENT_TYPES = ["", "order_placed", "payment_confirmed", "pickup", "delivered", "cancelled"];
 const PAGE_SIZE = 20;
 
 const TYPE_COLORS = {
-  login:       { bg: "#dcfce7", color: "#15803d" },
-  logout:      { bg: "#fee2e2", color: "#b91c1c" },
-  transaction: { bg: "#dbeafe", color: "#1d4ed8" },
-  signup:      { bg: "#fef9c3", color: "#854d0e" },
-  report:      { bg: "#ede9fe", color: "#6d28d9" },
+  order_placed:      { bg: "#dbeafe", color: "#1d4ed8" },
+  payment_confirmed: { bg: "#dcfce7", color: "#15803d" },
+  pickup:            { bg: "#fef9c3", color: "#854d0e" },
+  delivered:         { bg: "#d1fae5", color: "#065f46" },
+  cancelled:         { bg: "#fee2e2", color: "#b91c1c" },
 };
 
 export function EventList({ refreshKey }) {
-  const [filters, setFilters] = useState({ user_id: "", type: "" });
+  const [filters, setFilters] = useState({ user_id: "", type: "", created_after: "", created_before: "" });
   const [page, setPage] = useState(0);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -28,6 +28,8 @@ export function EventList({ refreshKey }) {
       .listEvents({
         user_id: filters.user_id || undefined,
         type: filters.type || undefined,
+        created_after: filters.created_after || undefined,
+        created_before: filters.created_before || undefined,
         limit: PAGE_SIZE,
         offset: page * PAGE_SIZE,
       })
@@ -61,6 +63,22 @@ export function EventList({ refreshKey }) {
               <option key={t} value={t}>{t || "All types"}</option>
             ))}
           </select>
+          <input
+            name="created_after"
+            type="datetime-local"
+            value={filters.created_after}
+            onChange={handleFilter}
+            title="From date"
+            style={filterInput}
+          />
+          <input
+            name="created_before"
+            type="datetime-local"
+            value={filters.created_before}
+            onChange={handleFilter}
+            title="To date"
+            style={filterInput}
+          />
         </div>
       </div>
 
