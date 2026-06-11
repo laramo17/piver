@@ -15,7 +15,7 @@ Stack : FastAPI · PostgreSQL · React · Docker.
 ### Démarrage en une commande
 
 ```bash
-cp .env.example .env          # adapter les valeurs si besoin (les défauts fonctionnent)
+cp .env.example .env          # requis — contient les credentials de la base
 docker compose up --build
 ```
 
@@ -40,12 +40,16 @@ docker compose up          # relance sans rebuild
 
 Voir `.env.example`. Les valeurs par défaut permettent de lancer le projet sans aucune modification.
 
-| Variable | Rôle | Défaut |
-|---|---|---|
-| `POSTGRES_*` | Configuration PostgreSQL | voir `.env.example` |
-| `DATABASE_URL` | URL de connexion backend | `postgresql://piver:piverpassword@db:5432/piver_events` |
-| `ALLOWED_ORIGINS` | CORS autorisées | `http://localhost:3000` |
-| `VITE_API_URL` | URL de l'API vue du navigateur | `http://localhost:8000` |
+| Variable | Rôle |
+|---|---|
+| `POSTGRES_DB` | Nom de la base de données |
+| `POSTGRES_USER` | Utilisateur PostgreSQL |
+| `POSTGRES_PASSWORD` | Mot de passe PostgreSQL |
+| `DATABASE_URL` | URL de connexion complète pour le backend |
+| `ALLOWED_ORIGINS` | Origins autorisées par le CORS (frontend) |
+| `VITE_API_URL` | URL de l'API telle que vue depuis le navigateur |
+
+Toutes les valeurs sont dans `.env.example` — copiez-le en `.env` avant de lancer.
 
 ---
 
