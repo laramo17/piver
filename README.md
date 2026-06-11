@@ -42,12 +42,12 @@ Voir `.env.example`. Les valeurs par défaut permettent de lancer le projet sans
 
 | Variable | Rôle |
 |---|---|
-| `POSTGRES_DB` | Nom de la base de données |
-| `POSTGRES_USER` | Utilisateur PostgreSQL |
-| `POSTGRES_PASSWORD` | Mot de passe PostgreSQL |
-| `DATABASE_URL` | URL de connexion complète pour le backend |
-| `ALLOWED_ORIGINS` | Origins autorisées par le CORS (frontend) |
-| `VITE_API_URL` | URL de l'API telle que vue depuis le navigateur |
+| `POSTGRES_DB` | Identifiant du catalogue PostgreSQL cible |
+| `POSTGRES_USER` | Principal de connexion PostgreSQL |
+| `POSTGRES_PASSWORD` | Credential d'authentification du principal |
+| `DATABASE_URL` | DSN complet injecté dans SQLAlchemy (`postgresql://user:pass@host:port/piver_bd`) |
+| `ALLOWED_ORIGINS` | Liste des origins autorisées par la politique CORS du backend |
+| `VITE_API_URL` | Base URL de l'API résolue côté navigateur au moment du build |
 
 Toutes les valeurs sont dans `.env.example` — copiez-le en `.env` avant de lancer.
 
