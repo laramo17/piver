@@ -1,102 +1,136 @@
 # Piver Events
 
-Mini-plateforme d'ingestion et de lecture d'événements utilisateur, sur un domaine **livraison de nourriture**.
-Stack : FastAPI · PostgreSQL · React · Docker.
+**Piver Events** est une mini-plateforme dédiée à la collecte et à la consultation d’événements utilisateurs dans un contexte de **livraison de repas**.
+
+L’application permet d’enregistrer les différentes étapes du parcours d’une commande (création, paiement, prise en charge, livraison, annulation) puis d’explorer ces événements à travers une API REST et une interface web.
+
+**Technologies utilisées :** FastAPI · PostgreSQL · React · Docker
 
 ---
 
-## Lancer le projet
+# Démarrage rapide
 
-### Prérequis
+## Prérequis
 
-- Docker ≥ 24 et Docker Compose V2 (`docker compose version`)
-- Aucune dépendance locale à installer
+Avant de commencer, assurez-vous d’avoir installé :
 
-### Démarrage en une commande
+* Docker 24 ou supérieur
+* Docker Compose V2 (`docker compose version`)
+
+Aucune autre dépendance n’est nécessaire.
+
+## Lancer l’application
 
 ```bash
-cp .env.example .env          # requis — contient les credentials de la base
+cp .env.example .env
 docker compose up --build
 ```
 
-| Service  | URL                          |
-|----------|------------------------------|
-| Frontend | http://localhost:3000        |
-| API      | http://localhost:8000        |
-| Docs API | http://localhost:8000/docs   |
+Les valeurs fournies dans `.env.example` permettent de démarrer le projet sans modification.
 
-> Au premier lancement le build du frontend prend ~1 minute (compilation React).
-> Attendez la ligne `start worker process` dans les logs avant d'ouvrir le navigateur.
+### Accès aux services
 
-### Arrêter / relancer
+| Service               | Adresse                    |
+| --------------------- | -------------------------- |
+| Frontend              | http://localhost:3000      |
+| API                   | http://localhost:8000      |
+| Documentation Swagger | http://localhost:8000/docs |
+
+> Lors du premier lancement, la compilation du frontend peut prendre environ une minute. Attendez que le backend soit complètement démarré avant d’ouvrir l’application dans votre navigateur.
+
+## Arrêt et redémarrage
 
 ```bash
-docker compose down        # arrête (données conservées)
-docker compose down -v     # arrête + supprime le volume postgres
-docker compose up          # relance sans rebuild
+docker compose down
 ```
 
-### Variables d'environnement
+Arrête les conteneurs tout en conservant les données.
 
-Voir `.env.example`. Les valeurs par défaut permettent de lancer le projet sans aucune modification.
+```bash
+docker compose down -v
+```
 
-| Variable | Rôle |
-|---|---|
-| `POSTGRES_DB` | Identifiant du catalogue PostgreSQL cible |
-| `POSTGRES_USER` | Principal de connexion PostgreSQL |
-| `POSTGRES_PASSWORD` | Credential d'authentification du principal |
-| `DATABASE_URL` | DSN complet injecté dans SQLAlchemy (`postgresql://user:pass@host:port/piver_bd`) |
-| `ALLOWED_ORIGINS` | Liste des origins autorisées par la politique CORS du backend |
-| `VITE_API_URL` | Base URL de l'API résolue côté navigateur au moment du build |
+Arrête les conteneurs et supprime également les données PostgreSQL.
 
-Toutes les valeurs sont dans `.env.example` — copiez-le en `.env` avant de lancer.
+```bash
+docker compose up
+```
+
+Redémarre les services sans reconstruire les images.
 
 ---
 
-## API — Référence
+# Configuration
 
-```
-POST   /events                                          Créer un événement
-GET    /events?user_id=&type=&created_after=&created_before=&limit=&offset=   Lister (filtré, paginé)
-GET    /users/{user_id}/summary                         Résumé d'activité utilisateur
-GET    /health                                          Healthcheck
-```
+La configuration repose sur des variables d’environnement centralisées dans le fichier `.env`.
 
-### Types d'événements
+| Variable          | Description                                 | Valeur par défaut                                       |
+| ----------------- | ------------------------------------------- | ------------------------------------------------------- |
+| `POSTGRES_*`      | Paramètres PostgreSQL                       | Voir `.env.example`                                     |
+| `DATABASE_URL`    | Chaîne de connexion utilisée par le backend | Voir `.env.example`                                     |
+| `ALLOWED_ORIGINS` | Origines autorisées pour CORS               | `http://localhost:3000`                                 |
+| `VITE_API_URL`    | URL de l’API utilisée par le frontend       | `http://localhost:8000`                                 |
 
-| Type | Description |
-|---|---|
-| `order_placed` | Commande passée par le client |
-| `payment_confirmed` | Paiement validé |
-| `pickup` | Commande prise en charge par le livreur |
-| `delivered` | Livraison effectuée |
-| `cancelled` | Commande annulée |
+---
 
-### Exemples curl
+# API REST
+
+## Endpoints disponibles
+
+| Méthode | Endpoint                   | Description                                            |
+| ------- | -------------------------- | ------------------------------------------------------ |
+| POST    | `/events`                  | Création d’un événement                                |
+| GET     | `/events`                  | Consultation des événements avec filtres et pagination |
+| GET     | `/users/{user_id}/summary` | Résumé d’activité d’un utilisateur                     |
+| GET     | `/health`                  | Vérification de l’état du service                      |
+
+## Types d’événements pris en charge
+
+| Type                | Description                                |
+| ------------------- | ------------------------------------------ |
+| `order_placed`      | Une commande a été créée                   |
+| `payment_confirmed` | Le paiement a été validé                   |
+| `pickup`            | La commande a été récupérée par le livreur |
+| `delivered`         | La commande a été livrée                   |
+| `cancelled`         | La commande a été annulée                  |
+
+## Exemples d’utilisation
+
+### Création d’un événement
 
 ```bash
-# Créer un événement
 curl -X POST http://localhost:8000/events \
   -H "Content-Type: application/json" \
-  -d '{"user_id": "alice", "type": "order_placed", "payload": {"restaurant": "Pizza Roma", "total": 24.90}}'
+  -d '{"user_id":"alice","type":"order_placed","payload":{"restaurant":"Pizza Roma","total":24.90}}'
+```
 
-# Lister les événements d'un utilisateur
+### Consultation des événements d’un utilisateur
+
+```bash
 curl "http://localhost:8000/events?user_id=alice"
+```
 
-# Filtrer par type et plage de dates
+### Filtrage par type et période
+
+```bash
 curl "http://localhost:8000/events?type=delivered&created_after=2024-01-01T00:00:00Z&created_before=2024-12-31T23:59:59Z"
+```
 
-# Résumé utilisateur
+### Résumé utilisateur
+
+```bash
 curl http://localhost:8000/users/alice/summary
 ```
 
-La documentation interactive complète est disponible sur http://localhost:8000/docs.
+La documentation interactive complète est disponible via Swagger à l’adresse :
+
+`http://localhost:8000/docs`
 
 ---
 
-## Tests
+# Tests
 
-Les tests API tournent avec **pytest + SQLite** (pas besoin de Postgres) :
+L’ensemble des tests API s’exécute avec **Pytest** et une base **SQLite en mémoire**, ce qui évite de dépendre d’une instance PostgreSQL.
 
 ```bash
 cd backend
@@ -104,110 +138,135 @@ pip install -r requirements.txt
 pytest tests/ -v
 ```
 
-Ou depuis Docker :
+Ou directement depuis Docker :
+
 ```bash
 docker compose run --rm backend pytest tests/ -v
 ```
 
-13 tests couvrant : création, validation des types, filtres user\_id / type / dates, pagination, résumé utilisateur, isolation entre utilisateurs, cas 404.
+Les tests couvrent notamment :
+
+* Création d’événements
+* Validation des types autorisés
+* Filtres par utilisateur, type et période
+* Pagination
+* Résumé utilisateur
+* Isolation des données entre utilisateurs
+* Gestion des erreurs (404)
 
 ---
 
-## Structure du repo
+# Organisation du projet
 
-```
-.
-├── backend/
-│   ├── app/
-│   │   ├── main.py        # point d'entrée FastAPI, CORS, création des tables
-│   │   ├── models.py      # modèle SQLAlchemy Event + enum EventType
-│   │   ├── schemas.py     # Pydantic : validation entrée/sortie
-│   │   ├── crud.py        # requêtes base de données
-│   │   ├── database.py    # engine SQLAlchemy, session, Base
-│   │   ├── config.py      # settings via pydantic-settings
-│   │   └── routers/
-│   │       ├── events.py  # POST /events, GET /events
-│   │       └── users.py   # GET /users/{id}/summary
-│   ├── tests/             # pytest (SQLite in-memory)
-│   ├── requirements.txt
-│   └── Dockerfile
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx                     # layout principal
-│   │   ├── api.js                      # client fetch vers l'API
-│   │   └── components/
-│   │       ├── EventForm.jsx           # formulaire de création avec validation inline
-│   │       ├── EventList.jsx           # tableau filtrable (user, type, dates) et paginé
-│   │       ├── UserSummary.jsx         # résumé par utilisateur avec barres de progression
-│   │       └── Snackbar.jsx            # notifications success/error auto-disparaissantes
-│   ├── .dockerignore
-│   ├── nginx.conf
-│   └── Dockerfile                      # build multi-stage Node → nginx
-├── docker-compose.yml
-├── .env.example
-└── README.md
+Le dépôt est structuré de manière à séparer clairement les responsabilités entre le backend et le frontend :
+
+```text
+backend/
+ ├── app/
+ ├── tests/
+ ├── requirements.txt
+ └── Dockerfile
+
+frontend/
+ ├── src/
+ ├── nginx.conf
+ └── Dockerfile
+
+docker-compose.yml
+.env.example
+README.md
 ```
 
----
-
-## Choix techniques
-
-### Backend
-
-**FastAPI** — génération automatique de doc OpenAPI, validation native via Pydantic, mise en place rapide.
-
-**SQLAlchemy 2.0 synchrone** — ORM mature avec une API propre. Le mode async n'apporte de gain que sous forte concurrence simultanée, ce qui dépasse ce périmètre.
-
-**Pas d'Alembic** — les tables sont créées par `Base.metadata.create_all()` au démarrage. Pour un projet de production, Alembic serait le bon choix (historique des migrations, rollback). Les tests utilisent un override de session sur SQLite, ce qui ne nécessite pas de migration.
-
-**JSONB pour payload** — permet d'indexer le contenu JSON côté Postgres si on veut filtrer sur le payload ultérieurement.
-
-### Frontend
-
-**Vite 5 + React 18** — choix de la version stable (Vite 6+ introduit rolldown, un bundler Rust encore expérimental qui causait des échecs de build en Docker). Vite 5 est en production depuis fin 2023 et bien éprouvé.
-
-**Pas de bibliothèque UI** — le design n'est pas noté ; une dépendance supplémentaire alourdit le build sans valeur ajoutée ici. Les styles sont inline avec des constantes partagées.
-
-**Validation côté client** — les erreurs s'affichent uniquement après que l'utilisateur a interagi avec le champ (`touched` state), ce qui évite d'afficher des erreurs agressives au chargement. Un snackbar confirme la création ou signale une erreur API.
-
-### Docker
-
-**Build multi-stage frontend** — l'image finale contient uniquement nginx + les assets statiques compilés, pas Node. Résultat : image ~25 Mo au lieu de ~500 Mo.
-
-**`.dockerignore` sur le frontend** — sans ce fichier, `COPY . .` copierait le `node_modules` local dans le conteneur et écraserait les dépendances installées proprement par npm. C'est un piège courant avec les projets Node en Docker.
-
-**Healthcheck PostgreSQL** — le backend attend que Postgres soit prêt (`pg_isready`) avant de démarrer, ce qui évite les erreurs de connexion au cold start.
-
-**Named volume** — `postgres_data` est déclaré explicitement pour que les données survivent à un `docker compose down`.
+Cette organisation facilite la maintenance du projet et l’évolution indépendante de chaque couche applicative.
 
 ---
 
-## Ce qui marche
+# Choix techniques
 
-- [x] `POST /events` avec validation Pydantic (type fermé, payload JSON optionnel, user\_id non vide)
-- [x] `GET /events` avec filtres `user_id`, `type`, `created_after`, `created_before` et pagination
-- [x] `GET /users/{user_id}/summary` avec total, répartition par type, dates extrêmes
-- [x] Frontend : formulaire avec validation inline, snackbar, liste filtrée et paginée, résumé avec barres
-- [x] Persistance des données entre redémarrages (volume Docker)
-- [x] 13 tests automatisés (pytest, SQLite, sans Postgres requis)
+## Backend
 
-## Ce que je ferais avec plus de temps
+### FastAPI
 
-- **Authentification** : API key en header pour ne pas exposer l'API ouvertement.
-- **Migrations Alembic** : pour gérer les évolutions de schéma sans recréer la base.
-- **Index composites** : `(user_id, created_at)` et `(type, created_at)` pour accélérer les filtres sur gros volumes.
-- **Tests frontend** : Vitest + React Testing Library sur les composants de validation.
-- **CI GitHub Actions** : `pytest` + build Docker à chaque push.
-- **Tri configurable** : `sort_by` et `order` (asc/desc) sur `GET /events`.
+FastAPI a été retenu pour sa rapidité de mise en œuvre, sa validation native via Pydantic et la génération automatique de la documentation OpenAPI.
+
+### SQLAlchemy 2.0
+
+L’application utilise SQLAlchemy dans sa version synchrone. Cette approche reste simple à maintenir et parfaitement adaptée au volume attendu pour ce projet.
+
+### Création automatique des tables
+
+Afin de limiter la complexité du périmètre, les tables sont créées automatiquement au démarrage via :
+
+```python
+Base.metadata.create_all()
+```
+
+Dans un environnement de production, l’utilisation d’Alembic serait recommandée pour gérer les migrations de schéma.
+
+### Payload JSONB
+
+Le contenu complémentaire des événements est stocké dans un champ JSONB PostgreSQL, permettant d’envisager ultérieurement des recherches ou indexations avancées.
+
+## Frontend
+
+### React 18 + Vite 5
+
+Le frontend repose sur React 18 et Vite 5, une combinaison moderne offrant des temps de développement rapides et une excellente stabilité.
+
+### Interface légère
+
+Aucune bibliothèque UI externe n’a été ajoutée afin de conserver une base de code simple et un temps de build réduit.
+
+### Validation utilisateur
+
+La validation des formulaires est effectuée côté client et les erreurs ne sont affichées qu’après interaction avec les champs concernés, afin d’améliorer l’expérience utilisateur.
+
+## Docker
+
+### Build multi-stage
+
+Le frontend est construit en plusieurs étapes afin que l’image finale ne contienne que Nginx et les fichiers statiques générés.
+
+### Docker optimisé
+
+L’utilisation d’un `.dockerignore` évite l’inclusion accidentelle du dossier `node_modules` dans les images de build.
+
+### Healthcheck PostgreSQL
+
+Le backend attend que PostgreSQL soit opérationnel avant son démarrage, réduisant ainsi les erreurs liées à l’ordre de lancement des services.
+
+### Persistance des données
+
+Les données sont stockées dans un volume Docker dédié afin d’être conservées entre les redémarrages des conteneurs.
 
 ---
 
-## Usage de l'IA
+# Fonctionnalités réalisées
 
-J'ai utilisé **Claude Code (Anthropic)** intégré à l'éditeur pour ce projet.
+✅ Création d’événements avec validation des données
 
-**Pour quoi :** génération de la structure initiale, boilerplate SQLAlchemy/FastAPI/Pydantic, composants React, configuration nginx et docker-compose, diagnostic des erreurs de build Docker (Vite 8 instable, node\_modules écrasé par COPY).
+✅ Consultation des événements avec filtres et pagination
 
-**Comment :** en dialogue itératif — je décris le besoin, je relis et valide chaque bloc, je corrige ce qui ne correspond pas à mes choix. Le code produit est relu et compris avant d'être commité.
+✅ Résumé statistique par utilisateur
 
-L'IA accélère le boilerplate ; les choix d'architecture, la structure du repo, la qualité des commits et la documentation restent mes décisions.
+✅ Interface web permettant la création et la consultation des événements
+
+✅ Persistance des données via Docker Volume
+
+✅ Documentation OpenAPI générée automatiquement
+
+✅ Suite de tests automatisés couvrant les principaux scénarios métier
+
+---
+
+# Améliorations envisageables
+
+Si le projet devait évoluer vers un environnement plus proche de la production, plusieurs axes d’amélioration pourraient être envisagés :
+
+* Mise en place d’une authentification (API Key ou JWT)
+* Ajout d’index optimisés pour les recherches volumineuses
+* Couverture du frontend par des tests automatisés
+* Intégration continue avec GitHub Actions
+* Tri dynamique des résultats (`sort_by`, `order`)
+
+---
