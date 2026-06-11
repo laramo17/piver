@@ -1,0 +1,11 @@
+:root {
+  font: 16px/150% system-ui, sans-serif;
+  color: #1a1a1a;
+  background: #fff;
+}
+
+body { margin: 0; }
+#root { max-width: 100%; }
+button { cursor: pointer; padding: 4px 12px; }
+input, select, textarea { padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; }
+code { font-family: ui-monospace, monospace; }
